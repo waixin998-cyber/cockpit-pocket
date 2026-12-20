@@ -1,0 +1,15 @@
+<resources>
+    <color name="base">#F6F6F6</color>
+    <style name="Pocket" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/base</item>
+        <item name="android:colorAccent">#3482FF</item>
+        <item name="android:colorControlActivated">#3482FF</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:statusBarColor">#F6F6F6</item>
+        <item name="android:alertDialogTheme">@style/PocketDialog</item>
+    </style>
+    <style name="PocketDialog" parent="android:style/Theme.Material.Light.Dialog.Alert">
+        <item name="android:colorAccent">#287AFF</item>
+        <item name="android:windowBackground">@drawable/dialog_panel</item>
+    </style>
+</resources>

@@ -1,0 +1,6 @@
+android/out/
+android/out/local.jks
+*.apk
+*.jks
+*.keystore
+.DS_Store
