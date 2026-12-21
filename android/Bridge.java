@@ -343,6 +343,12 @@ final class Bridge {
       chat = new Chat(request);
       request = Chat.convert(request);
       Protocol.prepare(request);
+      String cacheKey = request.optString("prompt_cache_key", "");
+      if (!cacheKey.matches("[A-Za-z0-9_-]{1,64}")) {
+        cacheKey = Continuity.conversationKey(chat.model, src);
+        request.put("prompt_cache_key", cacheKey);
+      }
+      if (session.isEmpty()) session = "k:" + cacheKey;
     } catch (Exception e) {
       reply(out, 400, "Require model, messages, n=1 and valid Chat Completions tools");
       return;
@@ -375,6 +381,8 @@ final class Bridge {
     } finally {
       timing.reported = chat.reported;
       timing.reasoningTokens = chat.reasoningTokens;
+      timing.promptTokens = chat.inputTokens;
+      timing.cachedTokens = chat.cachedTokens;
       timing.gotSummary = chat.summary.length() > 0;
       if (timing.clientGone && timing.faultCode.isEmpty()) timing.outcome = "客户端已断开";
       else if (!chat.outcome.isEmpty() && timing.outcome.isEmpty()) timing.outcome = chat.outcome;

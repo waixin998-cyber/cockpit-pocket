@@ -48,6 +48,37 @@ final class Continuity {
             + Arrays.toString(MessageDigest.getInstance("SHA-256").digest(key.getBytes("UTF-8")));
   }
 
+  /**
+   * Stable cache key for a conversation whose client sends no identifier. Only the leading system
+   * prompt and first user message take part, so appending turns keeps the same key; no text leaves
+   * this method.
+   */
+  static String conversationKey(String model, JSONObject src) throws Exception {
+    MessageDigest sha = MessageDigest.getInstance("SHA-256");
+    sha.update(("cockpit-pocket-cache:" + model).getBytes("UTF-8"));
+    JSONArray messages = src.optJSONArray("messages");
+    if (messages != null) {
+      String system = null, firstUser = null;
+      for (int i = 0; i < messages.length(); i++) {
+        JSONObject m = messages.optJSONObject(i);
+        if (m == null) continue;
+        String role = m.optString("role", "");
+        if (system == null && ("system".equals(role) || "developer".equals(role)))
+          system = m.opt("content").toString();
+        if (firstUser == null && "user".equals(role)) {
+          firstUser = m.opt("content").toString();
+          break;
+        }
+      }
+      sha.update(("|s:" + (system == null ? "" : system)).getBytes("UTF-8"));
+      sha.update(("|u:" + (firstUser == null ? "" : firstUser)).getBytes("UTF-8"));
+    }
+    byte[] digest = sha.digest();
+    StringBuilder hex = new StringBuilder();
+    for (int i = 0; i < 16; i++) hex.append(String.format("%02x", digest[i]));
+    return hex.toString();
+  }
+
   private static String call(String model, String id) {
     return "c:" + model + ":" + id;
   }

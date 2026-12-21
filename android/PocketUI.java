@@ -501,7 +501,7 @@ final class PocketUI {
     row(c, "import", "导入账号", "从 JSON 文件导入账号或额度快照", m::choose);
     c = group(body);
     row(c, "shield", "本机加密存储", "账号数据由 Android Keystore 保护", null);
-    row(c, "tag", "应用版本", "Cockpit Pocket  1.0", () -> go(3));
+    row(c, "tag", "应用版本", "Cockpit Pocket  1.1", () -> go(3));
   }
 
   ArrayList<JSONObject> sorted() {
@@ -1012,7 +1012,7 @@ final class PocketUI {
                   row(group, "file", "离线快照", "其他平台仅保存账号摘要，不保存访问令牌。", null);
                 }));
     c = group(body);
-    row(c, "tag", "Cockpit Pocket", "1.0 · Android 非官方移植版", null);
+    row(c, "tag", "Cockpit Pocket", "1.1 · Android 非官方移植版", null);
     row(
         c,
         "book",

@@ -16,7 +16,7 @@ final class Chat {
   final StringBuilder streamed = new StringBuilder();
   final StringBuilder summary = new StringBuilder();
   String reported = "";
-  long reasoningTokens = -1;
+  long reasoningTokens = -1, inputTokens = -1, cachedTokens = -1;
   String account;
 
   /** True once anything reached the client; only then is a retry unsafe. */
@@ -47,9 +47,14 @@ final class Chat {
     JSONObject usage = response.optJSONObject("usage");
     JSONObject details = usage == null ? null : usage.optJSONObject("output_tokens_details");
     if (details != null) reasoningTokens = details.optLong("reasoning_tokens", -1);
+    JSONObject spent = usage == null ? null : usage.optJSONObject("input_tokens_details");
+    if (usage != null) inputTokens = usage.optLong("input_tokens", inputTokens);
+    if (spent != null) cachedTokens = spent.optLong("cached_tokens", cachedTokens);
     if (timing != null) {
       timing.reported = reported;
       timing.reasoningTokens = reasoningTokens;
+      timing.promptTokens = inputTokens;
+      timing.cachedTokens = cachedTokens;
     }
   }
 

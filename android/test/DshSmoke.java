@@ -10,6 +10,7 @@ import org.json.*;
 public class DshSmoke {
   static final CountDownLatch headers = new CountDownLatch(1), tool = new CountDownLatch(1);
   static int turns;
+  static String firstKey;
 
   static void check(boolean ok) {
     if (!ok) throw new AssertionError();
@@ -51,6 +52,10 @@ public class DshSmoke {
         check(req.getJSONObject("reasoning").getString("effort").equals("medium"));
         check(req.getJSONObject("reasoning").getString("summary").equals("auto"));
         check(req.getJSONArray("tools").getJSONObject(0).getString("name").equals("add_one"));
+        String key = req.getString("prompt_cache_key");
+        check(key.matches("[0-9a-f]{32}"));
+        if (firstKey == null) firstKey = key;
+        else check(firstKey.equals(key));
         if (turns == 2) {
           JSONArray input = req.getJSONArray("input");
           JSONObject result = input.getJSONObject(input.length() - 1);
@@ -65,7 +70,20 @@ public class DshSmoke {
                       "content",
                       new JSONArray()
                           .put(new JSONObject().put("type", "output_text").put("text", "42")));
-          return new ByteArrayInputStream(done(new JSONArray().put(message)).getBytes("UTF-8"));
+          JSONObject response =
+              new JSONObject()
+                  .put("model", "gpt-6.3-astra")
+                  .put("output", new JSONArray().put(message))
+                  .put(
+                      "usage",
+                      new JSONObject()
+                          .put("input_tokens", 100)
+                          .put("output_tokens", 20)
+                          .put(
+                              "input_tokens_details",
+                              new JSONObject().put("cached_tokens", 60)));
+          return new ByteArrayInputStream(
+              frame(event("completed").put("response", response)).getBytes("UTF-8"));
         }
         JSONObject call =
             new JSONObject()
@@ -162,6 +180,9 @@ public class DshSmoke {
               && t.tools == 1
               && t.first < 0);
       check(bridge.history.getFirst().toolReturn && bridge.pulses.getQueue().isEmpty());
+      Protocol.Timing finished = bridge.history.getFirst();
+      check(finished.promptTokens == 100 && finished.cachedTokens == 60);
+      check(finished.summary().contains("60/100（60%）"));
       System.out.println(
           "PASS DSH pi-ai: headers acknowledged BEFORE upstream response; thinking_delta,"
               + " toolcall_delta BEFORE completion, local add_one(41), result 42, no duplicate"

@@ -354,7 +354,7 @@ final class Protocol {
     volatile String outcome = "";
     String requested = "";
     volatile String reported = "";
-    volatile long reasoningTokens = -1;
+    volatile long reasoningTokens = -1, promptTokens = -1, cachedTokens = -1;
     volatile boolean gotSummary;
     volatile String faultCode = "", faultStage = "", requestId = "";
     volatile int policyHits, policyRetries;
@@ -441,6 +441,17 @@ final class Protocol {
           + (reasoningTokens < 0 ? "未提供" : reasoningTokens + " tokens")
           + " · 摘要："
           + (gotSummary ? "有" : "无")
+          + "\n缓存："
+          + (promptTokens < 0
+              ? "上游未报告"
+              : cachedTokens < 0
+                  ? "命中率未报告（输入 " + promptTokens + "）"
+                  : cachedTokens
+                      + "/"
+                      + promptTokens
+                      + "（"
+                      + (promptTokens == 0 ? 0 : cachedTokens * 100 / promptTokens)
+                      + "%）")
           + "\n"
           + (toolReturn ? "工具回传 · " : "")
           + "Agent 推理："
